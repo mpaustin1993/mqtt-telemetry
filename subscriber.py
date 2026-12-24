@@ -1,8 +1,6 @@
 import json
-import time
-import random
 import paho.mqtt.client as mqtt
-from datetime import datetime, timezone
+from datetime import datetime
 
 
 # Create client
