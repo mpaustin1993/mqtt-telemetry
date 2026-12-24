@@ -24,8 +24,9 @@ client.on_connect = on_connect
 
 client.on_message = on_message
 
-# Connect to local broker, no TLS yet
-client.connect("localhost", 1883)
+# Connect to local broker over TLS
+client.tls_set(ca_certs="certs/ca.crt")
+client.connect("localhost", 8883)
 
 try:
     # Run network loop in foreground

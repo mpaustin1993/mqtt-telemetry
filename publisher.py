@@ -8,8 +8,9 @@ from datetime import datetime, timezone
 # Create client
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 
-# Connect to local broker, no TLS yet
-client.connect("localhost", 1883)
+# Connect to local broker over TLS
+client.tls_set(ca_certs="certs/ca.crt")
+client.connect("localhost", 8883)
 
 # Run network loop in background
 client.loop_start()
