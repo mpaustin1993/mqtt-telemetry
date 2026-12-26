@@ -31,12 +31,13 @@ I tested connecting with and without TLS for my own learning, to better understa
 
 Without TLS, the broker closes the connection. With `ca.crt`, the message goes through.
 
-## Phase 3: Logins
+## Phase 3: Logins and topic permissions
 
 - Broker refuses anyone without a username and password
 - Publisher and subscriber each have their own login
 - Scripts read their passwords from `.env`
 - Broker only stores hashes of the passwords
+- `acl.conf` only lets the publisher send readings and the subscriber read them
 
 I learned that TLS can succeed while the MQTT login fails, because they are two separate checks:
 
@@ -44,6 +45,19 @@ I learned that TLS can succeed while the MQTT login fails, because they are two 
 - Login checks the script
 
 Before I added logins to the scripts, TLS still worked but the subscriber printed `Connected: Not authorized`.
+
+I also tested sending a fake reading while logged in as the subscriber:
+
+```bash
+(
+source .env
+"/c/Program Files/Mosquitto/mosquitto_pub.exe" -h localhost -p 8883 --cafile certs/ca.crt \
+  -u subscriber -P "$SUBSCRIBER_PASSWORD" -V 5 -q 1 -t telemetry/iss/cabin_temp \
+  -m '{"timestamp": "2026-12-26T12:00:00+00:00", "value": 99, "unit": "C"}'
+)
+```
+
+Without topic permissions, the fake reading went through. With them, the login still works but the broker refuses the message.
 
 ## Setup
 
