@@ -1,10 +1,16 @@
+import os
 import json
 import paho.mqtt.client as mqtt
+from dotenv import load_dotenv
 from datetime import datetime
 
 
 # Create client
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="subscriber")
+
+# Log in with password from .env
+load_dotenv()
+client.username_pw_set("subscriber", os.environ["SUBSCRIBER_PASSWORD"])
 
 # Subscribe on every connect
 def on_connect(client, userdata, flags, reason_code, properties):
