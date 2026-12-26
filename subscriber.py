@@ -4,7 +4,7 @@ from datetime import datetime
 
 
 # Create client
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="subscriber")
 
 # Subscribe on every connect
 def on_connect(client, userdata, flags, reason_code, properties):

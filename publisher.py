@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 
 # Create client
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="publisher")
 
 # Connect to local broker over TLS
 client.tls_set(ca_certs="certs/ca.crt")
