@@ -25,11 +25,25 @@ I tested connecting with and without TLS for my own learning, to better understa
 # No TLS, fails
 "/c/Program Files/Mosquitto/mosquitto_pub.exe" -h localhost -p 8883 -t test -m hello
 
-# With TLS, works
+# With TLS, works (before Phase 3 added logins)
 "/c/Program Files/Mosquitto/mosquitto_pub.exe" -h localhost -p 8883 -t test -m hello --cafile certs/ca.crt
 ```
 
 Without TLS, the broker closes the connection. With `ca.crt`, the message goes through.
+
+## Phase 3: Logins
+
+- Broker refuses anyone without a username and password
+- Publisher and subscriber each have their own login
+- Scripts read their passwords from `.env`
+- Broker only stores hashes of the passwords
+
+I learned that TLS can succeed while the MQTT login fails, because they are two separate checks:
+
+- TLS checks the broker
+- Login checks the script
+
+Before I added logins to the scripts, TLS still worked but the subscriber printed `Connected: Not authorized`.
 
 ## Setup
 
@@ -66,7 +80,24 @@ openssl x509 -req -in certs/server.csr -days 365 \
   -copy_extensions copy -out certs/server.crt
 ```
 
-`certs/` is ignored by Git because it has private keys.
+Create a file called `.env` with two passwords:
+
+```
+PUBLISHER_PASSWORD='choose-a-password'
+SUBSCRIBER_PASSWORD='choose-another-password'
+```
+
+Create the logins in Git Bash:
+
+```bash
+(
+source .env
+"/c/Program Files/Mosquitto/mosquitto_passwd.exe" -b -c passwords.txt publisher "$PUBLISHER_PASSWORD"
+"/c/Program Files/Mosquitto/mosquitto_passwd.exe" -b passwords.txt subscriber "$SUBSCRIBER_PASSWORD"
+)
+```
+
+`certs/`, `.env` and `passwords.txt` are ignored by Git because they have private keys and passwords.
 
 ## Run
 
