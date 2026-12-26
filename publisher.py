@@ -1,12 +1,18 @@
+import os
 import json
 import time
 import random
 import paho.mqtt.client as mqtt
+from dotenv import load_dotenv
 from datetime import datetime, timezone
 
 
 # Create client
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="publisher")
+
+# Log in with password from .env
+load_dotenv()
+client.username_pw_set("publisher", os.environ["PUBLISHER_PASSWORD"])
 
 # Connect to local broker over TLS
 client.tls_set(ca_certs="certs/ca.crt")
